@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Loan planner">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>html{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0}[hidden]{display:none!important}</style>
+</head><body>
+<title>Loan planner 2027</title>
+<meta name="claude:search" content="A colourful tabbed loan part payment calculator. Pick which loan to prepay and see results, compare choices, view monthly schedules and edit or import loan details from Excel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* layout: fixed app shell, header + one screen + tab bar */
+:root{--bg:#f4f5ff;--card:#fff;--fg:#1e1b3a;--mute:#625f85;--line:#e1e1f3;--accent:#5b4ee6;--on:#fff;
+--c1:#1f7ae0;--c2:#e0567a;--c3:#d97706;--c4:#0f9d8a;--c0:#6b7280;--good:#12805c;--head:"Space Grotesk",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121127;--card:#1d1b39;--fg:#eeedff;--mute:#aaa7cf;--line:#322f59;--accent:#9d93ff;--on:#141230;--c1:#68b0ff;--c2:#ff8fab;--c3:#fbb452;--c4:#4fd6c1;--c0:#a5a9b8;--good:#5fd6a8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121127;--card:#1d1b39;--fg:#eeedff;--mute:#aaa7cf;--line:#322f59;--accent:#9d93ff;--on:#141230;--c1:#68b0ff;--c2:#ff8fab;--c3:#fbb452;--c4:#4fd6c1;--c0:#a5a9b8;--good:#5fd6a8;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+.app{height:100%;max-width:820px;margin:auto;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{margin-top:10px;border-radius:18px;padding:12px 16px;color:#fff;background:linear-gradient(120deg,#4f3fd6,#b0369a 60%,#d9536b)}
+header h1{font:700 20px var(--head);margin:0}header div{font-size:12px}
+main{flex:1;min-height:0;overflow:auto;padding-block:12px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px;margin-bottom:8px}
+nav button{border:0;background:none;padding:6px 0;font-size:11px;display:grid;justify-items:center;gap:2px;color:var(--mute);border-radius:12px}
+nav button i{font-style:normal;font-size:19px;line-height:1.2}
+nav button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+h2{font:700 17px var(--head);margin:0 0 10px}
+button{font:600 13px Inter,system-ui,sans-serif;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.seg button[aria-pressed="true"]{background:var(--k,var(--accent));border-color:transparent;color:var(--on)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.mute{color:var(--mute);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{text-align:left;border-radius:18px;padding:14px;border:2px solid transparent;background:color-mix(in srgb,var(--k) 15%,var(--card));min-width:0;display:grid;gap:2px;align-content:start}
+.choice[aria-current="true"]{border-color:var(--k)}
+.choice b{font:700 18px var(--head);color:var(--k)}
+.choice span{font-size:12px;color:var(--mute);font-weight:500}.choice strong{font:700 17px var(--head)}
+.tag{justify-self:start;background:var(--k);color:var(--on)!important;border-radius:999px;padding:1px 8px}
+.tile{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--k) 14%,var(--card));min-width:0}
+.tile small{display:block;color:var(--mute);font-size:11px}
+.tile strong{display:block;font:700 18px var(--head);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.big{text-align:center;padding:14px}.big strong{font-size:30px;color:var(--k)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--k)}
+.item{display:block;width:100%;text-align:left;border-radius:16px;margin-bottom:8px;padding:10px 14px}
+.item .top{display:flex;justify-content:space-between;gap:8px;font:700 15px var(--head)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+th,td{text-align:right;padding:6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-size:11px;white-space:normal;vertical-align:bottom}
+.raw td{text-align:left}
+@media(max-width:560px){.x{display:none}table{font-size:12px}th,td{padding:6px 3px}}
+label{display:grid;gap:2px;font-size:11px;color:var(--mute);align-content:end}
+input{font:500 16px Inter,system-ui,sans-serif;width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.wide{grid-column:1/-1}
+.err{color:var(--c2);font-weight:600}
+svg{width:100%;height:auto;display:block}
+</style>
+<div class="app">
+<header><h1>Loan planner 2027</h1><div id="sub"></div></header>
+<main id="main">
+ <p class="err" id="err" hidden></p>
+ <div data-v="home"><h2>Where should your money go?</h2><div class="grid2" id="cases"></div></div>
+ <div data-v="result" hidden><div class="seg" id="pick"></div><div class="seg" id="span"></div><div id="result"></div></div>
+ <div data-v="compare" hidden><h2>Compare all choices</h2><div class="seg" id="metric"></div><div id="compare"></div></div>
+ <div data-v="loans" hidden><div class="seg" id="tabs"></div><div class="seg" id="views"></div><div id="sheet"></div></div>
+ <div data-v="edit" hidden>
+  <div class="card"><label>Import an Excel file (.xlsx or .csv)<input id="file" type="file" accept=".xlsx,.csv"></label><div id="msg" class="mute" role="status"></div></div>
+  <div class="card grid2"><label>Money for part payment (₹)<input id="money" type="number" inputmode="numeric" min="0"></label><label>GST on charges (%)<input id="gst" type="number" inputmode="decimal" min="0"></label></div>
+  <div class="seg" id="editTabs"></div><div id="loanInputs"></div>
+  <div class="seg"><button id="add">+ Add a loan</button><button id="reset">Reset values</button></div>
+ </div>
+</main>
+<nav id="nav"></nav>
+</div>
+<script>
+const BLANK={name:"",desc:"",start:"",amount:"",tenure:"",bal:"",rate:"",emi:"",free:0,chg:0};
+const DEF={money:1000000,gst:0,loans:[
+{name:"Loan 1",desc:"Home loan",bal:9400000,rate:8.2,emi:77039},
+{name:"Loan 2",desc:"₹20L loan",start:"2025-09",amount:2000000,tenure:84,rate:10.29,emi:33503,free:25,chg:4},
+{name:"Loan 3",desc:"₹20.36L loan",start:"2025-10",amount:2036000,tenure:96,rate:10.65,emi:31600,chg:4}].map(l=>({...BLANK,...l}))};
+const KEY="loanplanner-v2";const $=id=>document.getElementById(id);
+const fresh=()=>JSON.parse(JSON.stringify(DEF));
+let S=fresh(),sel=1,roll=false,tab=0,yearly=false,withPP=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.loans)&&s.loans.length)S={...s,loans:s.loans.map(l=>({...BLANK,...l}))}}catch(e){}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nm=i=>esc(S.loans[i].name||"Loan "+(i+1));
+// months from Jan 2027 to the first EMI (negative = already running)
+const offset=l=>{const m=/^(\d{4})-(\d{2})/.exec(l.start);return m?(m[1]-2027)*12+(m[2]-1):null};
+const stdEmi=l=>{const r=l.rate/1200,n=+l.tenure,a=+l.amount;return a>0&&n>0?(r?a*r/(1-Math.pow(1+r,-n)):a/n):0};
+const emiOf=l=>l.emi!==""&&+l.emi>0?+l.emi:Math.round(stdEmi(l));
+function calcBal(l){const o=offset(l),a=+l.amount,e=emiOf(l);if(!a)return 0;if(o===null)return 0;let b=a;for(let k=0;k<-o&&b>0;k++)b+=b*l.rate/1200-e;return Math.max(Math.round(b),0)}
+const balOf=l=>l.bal!==""?+l.bal:calcBal(l);
+const startAt=l=>Math.max(offset(l)??0,0);
+const inr=v=>"₹"+Math.round(v).toLocaleString("en-IN");
+const MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const when=m=>MN[(m%12+12)%12]+" "+(2027+Math.floor(m/12));
+const col=i=>`var(--l${i%3+1})`;
+function payment(i){const l=S.loans[i],bal=balOf(l),free=bal*l.free/100,c=l.chg/100*(1+S.gst/100),m=S.money;
+ const p=Math.min(bal,m<=free?m:free+(m-free)/(1+c));return{p,charge:Math.max(p-free,0)*c,free}}
+function sim(k,rolling){ // k: index prepaid, -1 none
+ const init=S.loans.map(balOf),emi=S.loans.map(emiOf),at=S.loans.map(startAt),bal=init.slice();if(k>=0)bal[k]-=payment(k).p;
+ const rows=S.loans.map(()=>[]),order=S.loans.map((l,i)=>i).sort((a,b)=>S.loans[b].rate-S.loans[a].rate);
+ let m=0;
+ while(m<600&&bal.some(b=>b>0.5)){let cash=0;const cur=[];
+  S.loans.forEach((l,i)=>{if(init[i]>0&&m>=at[i])cash+=emi[i]});
+  S.loans.forEach((l,i)=>{if(bal[i]>0.5&&m>=at[i]){const open=bal[i],int=open*l.rate/1200,paid=Math.min(emi[i],open+int);bal[i]=open+int-paid;cash-=paid;cur[i]={m,open,paid,int}}});
+  if(rolling)order.forEach(i=>{const x=Math.min(cash,Math.max(bal[i],0));if(x>0&&cur[i]){bal[i]-=x;cash-=x;cur[i].paid+=x}});
+  cur.forEach((r,i)=>{if(r){r.pr=r.paid-r.int;r.close=Math.max(bal[i],0);rows[i].push(r)}});m++}
+ const L=rows.map((r,i)=>{const y=r.filter(x=>x.m<12),s=(a,f)=>a.reduce((t,x)=>t+x[f],0),pp=k===i?payment(i):{p:0,charge:0};
+  const ti=s(r,"int"),i27=s(y,"int"),pr=s(y,"pr");
+  return{rows:r,pp:pp.p,charge:pp.charge,emiPr:pr,cleared:pr+pp.p,int27:i27,out:init[i]-pr-pp.p,left:ti-i27,total:ti,months:r.length?r[r.length-1].m+1:0}});
+ const sum=f=>L.reduce((t,x)=>t+x[f],0),T={};["pp","charge","emiPr","cleared","int27","out","left","total"].forEach(f=>T[f]=sum(f));
+ T.months=Math.max(0,...L.map(x=>x.months));return{L,T}}
+const label=k=>k<0?"No part payment":nm(k);
+let view="home",span="y",metric="cleared",kind="details",yr=2027,edit=0,IMP=null,impTab="";
+const kc=k=>k<0?"var(--c0)":`var(--c${k%4+1})`;
+const tile=(k,t,v,n="")=>`<div class="tile" style="--k:var(--c${k})"><small>${t}</small><strong>${v}</strong><small>${n}</small></div>`;
+const seg=(id,attr,items,on)=>$(id).innerHTML=items.map(([v,t,c])=>`<button data-${attr}="${esc(v)}" aria-pressed="${String(v)===String(on)}"${c?` style="--k:${c}"`:""}>${t}</button>`).join("");
+const table=(h,rows)=>`<table><thead><tr>${h.map(([t,x])=>`<th class="${x||""}">${t}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+const L=v=>"₹"+(Math.abs(v)>=1e5?(v/1e5).toFixed(2)+"L":Math.round(v).toLocaleString("en-IN"));
+function go(v){view=v;render();$("main").scrollTop=0}
+function render(){
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ const n=S.loans.length;sel=Math.min(sel,n-1);tab=Math.min(tab,n-1);edit=Math.min(edit,n-1);
+ document.querySelectorAll("[data-v]").forEach(d=>d.hidden=d.dataset.v!==view);
+ $("nav").innerHTML=[["home","🏠","Home"],["result","📊","Result"],["compare","⚖️","Compare"],["loans","📅","Loans"],["edit","✏️","Edit"]].map(([v,i,t])=>`<button data-go="${v}" aria-pressed="${v===view}"><i>${i}</i>${t}</button>`).join("");
+ $("sub").textContent=`${inr(S.money)} to use on 31 Dec 2026 · ${inr(S.loans.reduce((a,l)=>a+balOf(l),0))} owed`;
+ const bad=S.loans.map((l,i)=>i).filter(i=>{const l=S.loans[i];return balOf(l)>0&&emiOf(l)<=balOf(l)*l.rate/1200});
+ $("err").hidden=!bad.length;$("err").textContent=bad.length?bad.map(nm).join(", ")+": the EMI does not cover the interest. Raise the EMI or check the rate.":"";
+ const K=[-1,...S.loans.map((l,i)=>i)],R=K.map(k=>sim(k,false)),base=R[0];
+ const best=K.slice(1).reduce((a,k)=>R[k+1].T.cleared>R[a+1].T.cleared?k:a,0);
+ if(view==="home")$("cases").innerHTML=K.map(k=>`<button class="choice" data-k="${k}" aria-current="${k===sel}" style="--k:${kc(k)}"><b>${k<0?"Keep it":nm(k)}</b><span>${k<0?"No part payment":esc(S.loans[k].desc)}</span><strong>${L(R[k+1].T.cleared)}</strong><span>principal cleared in 2027</span>${k===best&&S.money>0?'<span class="tag">Clears most</span>':""}</button>`).join("");
+ if(view==="result")result(K,base,R[sel+1]);
+ if(view==="compare")compare(K,R);
+ if(view==="loans")sheet(base);
+ if(view==="edit")seg("editTabs","e",S.loans.map((l,i)=>[i,nm(i),kc(i)]),edit);
+ document.querySelectorAll("#loanInputs>div").forEach((d,i)=>d.hidden=i!==edit);
+}
+function result(K,base,cur){
+ seg("pick","c",K.map(k=>[k,k<0?"Keep it":nm(k),kc(k)]),sel);
+ seg("span","sp",[["y","Year 2027"],["a","Till debt-free"]],span);
+ const T=cur.T,p=sel<0?null:payment(sel);
+ if(span==="y"){const spent=p?p.p+p.charge:0;
+  $("result").innerHTML=`<div class="tile big" style="--k:${kc(sel)}"><small>Principal cleared in 2027</small><strong>${inr(T.cleared)}</strong><small>${p?`${inr(p.p)} paid in + ${inr(p.charge)} charges = ${inr(spent)} ${S.money-spent>1?"(loan closes, "+inr(S.money-spent)+" left over)":"✓"}`:"No part payment"}</small></div>
+  <div class="grid2" style="margin-top:10px">${tile(1,"Interest paid in 2027",inr(T.int27),p?inr(base.T.int27-T.int27)+" saved":"")}${tile(2,"Charges",inr(T.charge))}${tile(3,"Outstanding 31 Dec 2027",inr(T.out))}${tile(4,"Interest still to pay",inr(T.left),"after 2027")}</div>
+  <div class="card" style="margin-top:10px">${table([["Loan"],["Principal + part pay"],["Interest","x"],["Balance 31 Dec"]],cur.L.map((x,i)=>`<tr><td style="color:${kc(i)};font-weight:600">${nm(i)}</td><td>${inr(x.cleared)}</td><td class="x">${inr(x.int27)}</td><td>${inr(x.out)}</td></tr>`))}</div>`;return}
+ const v=roll?sim(sel,true):cur,b=roll?sim(-1,true):base,cost=r=>r.T.total+r.T.charge;
+ $("result").innerHTML=`<div class="seg"><button data-r="0" aria-pressed="${!roll}">Keep EMIs as they are</button><button data-r="1" aria-pressed="${roll}">Move freed EMIs</button></div>
+  <div class="grid2">${tile(1,"Debt-free by",v.T.months?when(v.T.months-1):"-",sel<0?"":(b.T.months-v.T.months)+" months sooner")}${tile(4,"Interest + charges",L(cost(v)),sel<0?"":L(cost(b)-cost(v))+" saved")}</div><div class="card" style="margin-top:10px">${chart(b,v)}</div>`;
+}
+function compare(K,R){
+ const M={cleared:["Principal cleared",r=>r.T.cleared,1,"more is better"],int27:["2027 interest",r=>r.T.int27,0,"less is better"],keep:["Total cost",r=>r.T.total+r.T.charge,0,"interest + charges till the end, EMIs unchanged"],roll:["Cost, EMIs moved",(r,k)=>{const q=sim(k,true);return q.T.total+q.T.charge},0,"interest + charges when freed EMIs go to other loans"]};
+ seg("metric","m",Object.entries(M).map(([k,v])=>[k,v[0]]),metric);
+ const [,f,max,note]=M[metric],vals=K.map((k,j)=>f(R[j],k)),paid=vals.slice(1),best=max?Math.max(...paid):Math.min(...paid),top=Math.max(...vals,1);
+ $("compare").innerHTML=`<p class="mute">${note}. Tap a choice to open it.</p>`+K.map((k,j)=>`<button class="item" data-k="${k}" style="--k:${kc(k)}"><span class="top"><span style="color:var(--k)">${k<0?"Keep it":nm(k)}${k>=0&&vals[j]===best?" ★":""}</span><span>${inr(vals[j])}</span></span><span class="bar" style="display:block"><i style="width:${vals[j]/top*100}%"></i></span></button>`).join("");
+}
+function sheet(base){
+ seg("tabs","t",S.loans.map((l,i)=>[i,nm(i),kc(i)]),kind==="file"?-1:tab);
+ seg("views","kd",[["details","Details"],["month","Monthly"],["year","Yearly"],...(IMP?[["file","Your file"]]:[])],kind);
+ if(kind==="file"){const rows=IMP.shown[impTab]||[],w=Math.max(0,...rows.map(r=>r.length));
+  $("sheet").innerHTML=`<p class="mute">${esc(IMP.note)}</p><div class="seg">${Object.keys(IMP.shown).map(n=>`<button data-s="${esc(n)}" aria-pressed="${n===impTab}">${esc(n)}</button>`).join("")}</div><div class="card scroll"><table class="raw"><tbody>${rows.map(r=>`<tr>${Array.from({length:w},(_,i)=>`<td>${esc(r[i]??"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;return}
+ const l=S.loans[tab],A=base.L[tab],W=sim(tab,false).L[tab],o=offset(l),pp=payment(tab),end=x=>x.months?when(x.months-1):"-";
+ if(kind==="details"){const row=(t,a,b=a)=>`<tr><td>${t}</td><td>${a}</td><td>${b}</td></tr>`;
+  $("sheet").innerHTML=`<div class="card">${table([[esc(l.desc||"Loan")],["Regular"],["With part pay"]],[row("Start",o===null?"-":when(o)),row("Loan amount",l.amount?inr(l.amount):"-"),row("Tenure",l.tenure?l.tenure+" mo":"-"),row("Rate",(+l.rate||0)+"%"),row("EMI",inr(emiOf(l))),row("Owed 1 Jan 2027",inr(balOf(l)),inr(balOf(l)-pp.p)),row("Part payment","₹0",inr(pp.p)),row("Charges","₹0",inr(pp.charge)),row("Months left",A.rows.length,W.rows.length),row("Interest left",inr(A.total),inr(W.total)),row("Last EMI",end(A),end(W))])}</div>`;return}
+ const src=withPP?W:A;let left=src.total;
+ const all=src.rows.map(r=>({...r,d:when(r.m),y:2027+Math.floor(r.m/12),left:Math.max(left-=r.int,0)}));
+ let rows,nav="";
+ if(kind==="year"){const g={};all.forEach(r=>{const a=g[r.y]||(g[r.y]={d:r.y,int:0,pr:0});a.int+=r.int;a.pr+=r.pr;a.close=r.close;a.left=r.left});rows=Object.values(g)}
+ else{const ys=[...new Set(all.map(r=>r.y))];yr=Math.min(Math.max(yr,ys[0]||2027),ys.at(-1)||2027);rows=all.filter(r=>r.y===yr);
+  nav=`<div class="seg" style="justify-content:space-between"><button data-yr="-1" aria-label="Previous year">‹</button><b>${yr}</b><button data-yr="1" aria-label="Next year">›</button></div>`}
+ $("sheet").innerHTML=`<div class="seg"><button data-p="0" aria-pressed="${!withPP}">Regular</button><button data-p="1" aria-pressed="${withPP}">With part payment</button></div>${nav}<div class="card scroll">${table([[kind==="year"?"Year":"Month"],["Principal"],["Interest"],["Balance"],["Interest left","x"]],rows.map(r=>`<tr><td>${r.d}</td><td>${inr(r.pr)}</td><td>${inr(r.int)}</td><td>${inr(r.close)}</td><td class="x">${inr(r.left)}</td></tr>`))}</div>`;
+}
+function chart(b,v){
+ const series=r=>Array.from({length:r.T.months+1},(_,m)=>r.L.reduce((t,x,i)=>{const n=m-1-startAt(S.loans[i]);return t+(n<0?balOf(S.loans[i])-x.pp:(x.rows[n]?x.rows[n].close:0))},0));
+ const A=series(b),B=series(v),N=Math.max(A.length,B.length,2),max=Math.max(A[0],B[0],1),x=i=>40+i*310/(N-1),y=q=>8+(1-q/max)*140;
+ const path=a=>a.map((q,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(q).toFixed(1)).join("");
+ let g="";for(let j=0;j<=4;j++){const q=max*j/4;g+=`<line x1="40" x2="350" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text x="35" y="${y(q)+3}" text-anchor="end" font-size="9" fill="var(--mute)">${Math.round(q/1e5)}L</text>`}
+ const step=Math.max(1,Math.ceil((N-1)/60));for(let k=0;k*12<N;k+=step)g+=`<text x="${x(k*12)}" y="164" text-anchor="middle" font-size="9" fill="var(--mute)">${2027+k}</text>`;
+ return`<svg viewBox="0 0 360 170" role="img" aria-label="Total owed over time">${g}<path d="${path(A)}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 3"/><path d="${path(B)}" fill="none" stroke="var(--accent)" stroke-width="3"/></svg><div class="mute">Solid: this choice. Dashed: no part payment.</div>`;
+}
+function hints(){S.loans.forEach((l,i)=>{const b=$(`l${i}bal`),e=$(`l${i}emi`);if(!b)return;
+ b.placeholder=calcBal(l)?"Auto: "+inr(calcBal(l)):"Enter amount";e.placeholder=stdEmi(l)?"Auto: "+inr(stdEmi(l)):"Enter amount"})}
+function inputs(){
+ $("money").value=S.money;$("gst").value=S.gst;
+ const F=[["name","Loan name","","text"],["desc","Description","","text"],["start","First EMI month","wide","month"],["amount","Loan amount (₹)","","number"],["tenure","Tenure (months)","","number"],["rate","Interest rate (%)","","number"],["emi","EMI (₹)","","number"],["bal","Owed on 1 Jan 2027 (₹). Empty = calculate","wide","number"],["free","Free part pay limit (%)","","number"],["chg","Charge above it (%)","","number"]];
+ $("loanInputs").innerHTML=S.loans.map((l,i)=>`<div class="card"><div class="grid2">${F.map(f=>`<label class="${f[2]}">${f[1]}<input id="l${i}${f[0]}" data-i="${i}" data-f="${f[0]}" type="${f[3]}" ${f[3]==="number"?'inputmode="decimal" min="0" step="any"':""} value="${esc(l[f[0]])}"></label>`).join("")}</div>${S.loans.length>1?`<div class="seg" style="margin:10px 0 0"><button data-del="${i}">Remove this loan</button></div>`:""}</div>`).join("");
+ hints();
+}
+// sheets: {name: rows[][]}
+function readBook(sheets){
+ const num=v=>{if(typeof v==="number")return v;const n=parseFloat(String(v??"").replace(/[₹,%\s]/g,""));return isFinite(n)?n:""};
+ const pct=v=>{const n=num(v);return n===""?"":typeof v==="number"&&n>0&&n<1?+(n*100).toFixed(4):n};
+ const month=v=>{if(v instanceof Date){const d=new Date(v.getTime()+432e5);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+  if(typeof v==="number"&&v>20000){return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,7)}
+  const t=String(v??"").trim();let m=/^(\d{4})-(\d{1,2})/.exec(t);if(m)return m[1]+"-"+m[2].padStart(2,"0");
+  m=/^(?:\d{1,2}[-\/ ])?([A-Za-z]{3})[a-z]*[-\/ ](\d{2,4})$/.exec(t);if(m){const k=MN.findIndex(x=>x.toLowerCase()===m[1].toLowerCase());if(k>=0)return(m[2].length===2?"20":"")+m[2]+"-"+String(k+1).padStart(2,"0")}
+  m=/^\d{1,2}[-\/](\d{1,2})[-\/](\d{4})$/.exec(t);return m?m[2]+"-"+m[1].padStart(2,"0"):""};
+ const out={loans:[]},sum=sheets.Summary||[];
+ // 1. the planner workbook
+ Object.entries(sheets).forEach(([name,r])=>{if(!/outstanding principal/i.test(String(r[2]?.[0]??"")))return;
+  const title=String(r[0]?.[0]??name),row=sum.find(x=>x[0]===name&&typeof x[2]==="number");
+  const desc=title.split(":").slice(1).join(":").trim(),st=/started ([A-Za-z]{3,9}[ -]\d{4})/i.exec(desc),am=/([\d.]+)\s*L\b/.exec(desc);
+  const l={...BLANK,name,desc,bal:num(r[2][2]),rate:pct(r[3]?.[2]),emi:num(r[4]?.[2]),free:row?pct(row[3])||0:0,chg:row?pct(row[4])||0:0};
+  if(st)l.start=month(st[1]);if(am)l.amount=Math.round(am[1]*1e5);
+  const x=l.amount*l.rate/1200/l.emi;if(x>0&&x<1)l.tenure=Math.round(-Math.log(1-x)/Math.log(1+l.rate/1200));
+  out.loans.push(l);
+  if(row){if(out.money===undefined)out.money=row[2];out.gst=pct(row[5])||0}});
+ if(out.loans.length)return out;
+ // 2. any sheet with one loan per row under column headings
+ const pat={name:/^(loan ?(name)?|name|bank|lender)$/i,desc:/desc|type|purpose/i,start:/start|first emi|disburs/i,amount:/loan amount|sanction|principal amount|original/i,tenure:/tenure|months|term/i,bal:/outstanding|balance/i,rate:/rate|roi|interest ?%/i,emi:/^(emi|monthly)(?!.*date)/i,free:/free/i,chg:/charge|penalty|fee/i};
+ for(const r of Object.values(sheets)){
+  for(let h=0;h<Math.min(r.length,20);h++){const at={};(r[h]||[]).forEach((c,j)=>{const t=String(c??"").trim();for(const k in pat)if(at[k]===undefined&&pat[k].test(t)){at[k]=j;break}});
+   if(at.rate===undefined||(at.bal===undefined&&at.amount===undefined))continue;
+   for(const x of r.slice(h+1)){const l={...BLANK};for(const k in at){const v=x[at[k]];l[k]=k==="start"?month(v):k==="name"||k==="desc"?String(v??""):k==="rate"||k==="free"||k==="chg"?pct(v):num(v)}
+    if(l.rate!==""&&(l.bal!==""||l.amount!==""))out.loans.push({...l,free:l.free||0,chg:l.chg||0,tenure:l.tenure!==""&&l.tenure<=40?l.tenure*12:l.tenure})}
+   if(out.loans.length)return out}}
+ return out}
+// reads .xlsx (a zip of XML files) without any outside library
+async function unzip(buf){const d=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=buf.byteLength-22;
+ while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error("not xlsx");
+ let p=d.getUint32(e+16,true);const files={};
+ for(let n=d.getUint16(e+10,true);n>0;n--){const how=d.getUint16(p+10,true),size=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),at=d.getUint32(p+42,true),name=td.decode(u.subarray(p+46,p+46+nl));
+  const from=at+30+d.getUint16(at+26,true)+d.getUint16(at+28,true);files[name]={how,data:u.subarray(from,from+size)};p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true)}
+ return async name=>{const f=files[name];if(!f)return null;const text=f.how===0?td.decode(f.data):await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  return new DOMParser().parseFromString(text,"application/xml")}}
+const tags=(n,t)=>n?[...n.getElementsByTagNameNS("*",t)]:[];
+async function readXlsx(buf){const get=await unzip(buf),book=await get("xl/workbook.xml"),rels=tags(await get("xl/_rels/workbook.xml.rels"),"Relationship");
+ const strings=tags(await get("xl/sharedStrings.xml"),"si").map(x=>tags(x,"t").map(t=>t.textContent).join(""));
+ const st=await get("xl/styles.xml"),custom={};tags(st,"numFmt").forEach(f=>custom[f.getAttribute("numFmtId")]=f.getAttribute("formatCode"));
+ const kinds=tags(tags(st,"cellXfs")[0],"xf").map(x=>{const id=+x.getAttribute("numFmtId"),code=(custom[id]||"").replace(/"[^"]*"|\[[^\]]*\]/g,"");
+  return(id>=14&&id<=22)||/[dy]|mmm/i.test(code)?"date":id===9||id===10||code.includes("%")?"pct":""});
+ const sheets={},shown={};let formulas=0,empty=0;
+ for(const sh of tags(book,"sheet")){const name=sh.getAttribute("name"),rid=sh.getAttribute("r:id");
+  let path=rels.find(r=>r.getAttribute("Id")===rid).getAttribute("Target");path=path.startsWith("/")?path.slice(1):"xl/"+path;
+  const rows=[],text=[];
+  for(const c of tags(await get(path),"c")){const m=/^([A-Z]+)(\d+)$/.exec(c.getAttribute("r"));if(!m)continue;
+   const col=[...m[1]].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1,r=m[2]-1,t=c.getAttribute("t"),node=tags(c,"v")[0];
+   if(tags(c,"f").length){formulas++;if(!node)empty++}
+   let v=node?node.textContent:"";if(t==="s")v=strings[+v]??"";else if(t==="inlineStr")v=tags(c,"t").map(x=>x.textContent).join("");else if(t!=="str"&&t!=="e"&&v!=="")v=+v;
+   const kind=kinds[+c.getAttribute("s")]||"";let out=v;
+   if(typeof v==="number"){if(kind==="date"){const d=new Date(Math.round((v-25569)*864e5));out=d.getUTCDate()+" "+MN[d.getUTCMonth()]+" "+d.getUTCFullYear()}
+    else out=kind==="pct"?+(v*100).toFixed(2)+"%":v.toLocaleString("en-IN",{maximumFractionDigits:v%1&&Math.abs(v)<100?2:0})}
+   (rows[r]||(rows[r]=[]))[col]=v;(text[r]||(text[r]=[]))[col]=out}
+  const fill=a=>Array.from(a,r=>Array.from(r||[],v=>v??""));sheets[name]=fill(rows);shown[name]=fill(text)}
+ return{sheets,shown,unsaved:formulas>0&&empty===formulas}}
+function readCsv(t){const rows=[[]];let cell="",q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cell+=c;i++}else q=false}else cell+=c}
+  else if(c==='"')q=true;else if(c===","){rows.at(-1).push(cell);cell=""}else if(c==="\n"){rows.at(-1).push(cell);cell="";rows.push([])}else if(c!=="\r")cell+=c}
+ rows.at(-1).push(cell);return{sheets:{Sheet1:rows},shown:{Sheet1:rows},unsaved:false}}
+$("file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const say=t=>$("msg").textContent=t;say("Reading "+f.name+"…");
+ try{const x=/\.csv$/i.test(f.name)?readCsv(await f.text()):await readXlsx(await f.arrayBuffer()),d=readBook(x.sheets);let note;
+  if(apply(d))note=`Loaded ${d.loans.length} loan(s) from ${f.name}.`;else note="No loans were recognised in this file, so your values are unchanged.";
+  if(x.unsaved)note+=" Save the file in Excel and import again, as its formulas have no saved results.";
+  IMP={shown:x.shown,note};impTab=Object.keys(x.shown)[0];say(note);kind="file";go("loans")
+ }catch(err){say(`Could not read ${f.name}. Save it as .xlsx without a password and try again.`)}
+ e.target.value=""});
+function apply(d){if(!d.loans.length)return false;S.loans=d.loans;if(typeof d.money==="number")S.money=d.money;if(d.gst!==undefined)S.gst=d.gst;sel=Math.min(1,d.loans.length-1);tab=edit=0;inputs();return true}
+document.addEventListener("input",e=>{const t=e.target,v=Math.max(0,parseFloat(t.value)||0),f=t.dataset.f;
+ if(f){const l=S.loans[t.dataset.i];l[f]=["name","desc","start"].includes(f)?t.value:["bal","emi","amount","tenure","rate"].includes(f)&&t.value===""?"":v;hints()}
+ else if(t.id==="money"||t.id==="gst")S[t.id]=v;else return;render()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.go)return go(d.go);
+ if(d.k!==undefined){sel=+d.k;span="y";return go("result")}
+ if(d.s!==undefined)impTab=d.s;else if(d.c!==undefined)sel=+d.c;else if(d.sp)span=d.sp;else if(d.m)metric=d.m;else if(d.r!==undefined)roll=d.r==="1";
+ else if(d.t!==undefined){tab=+d.t;if(kind==="file")kind="details"}else if(d.kd)kind=d.kd;else if(d.p!==undefined)withPP=d.p==="1";else if(d.yr)yr+=+d.yr;else if(d.e!==undefined)edit=+d.e;
+ else if(b.id==="add"){S.loans.push({...BLANK,name:"Loan "+(S.loans.length+1)});edit=S.loans.length-1;inputs()}
+ else if(d.del!==undefined){S.loans.splice(+d.del,1);sel=-1;tab=edit=0;inputs()}
+ else if(b.id==="reset"){S=fresh();sel=1;tab=edit=0;inputs();loadDefault()}
+ render()});
+// default.xlsx beside the page, when hosted, supplies the starting values
+async function loadDefault(){try{const r=await fetch("default.xlsx");if(r.ok&&apply(readBook((await readXlsx(await r.arrayBuffer())).sheets)))render()}catch(e){}}
+let empty=true;try{const s=JSON.parse(localStorage.getItem(KEY));empty=!(s&&s.loans&&s.loans.some(l=>+l.bal>0||+l.amount>0))}catch(e){}
+if(empty)S=fresh();
+inputs();render();if(empty)loadDefault();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");</script>
+</body></html>
